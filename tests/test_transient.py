@@ -92,7 +92,8 @@ def options(state: Path) -> ExecOptions:
         stdout=io.StringIO(),
         stderr=io.StringIO(),
         capture_versions=False,
-        kill_grace=0.1,
+        # Allow the launchd supervisor to poll and report the workload's exit before SIGKILL.
+        kill_grace=2,
     )
 
 
@@ -554,7 +555,6 @@ def test_cancellation_preserves_workload_exit_code(
     opts = options(tmp_path / "state")
     opts.cancel_event = cancellation
     opts.supervise_workload = supervised
-    opts.kill_grace = 2
 
     def cancel_when_ready() -> None:
         deadline = time.monotonic() + 5
